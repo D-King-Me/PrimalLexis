@@ -1,404 +1,186 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>嗷呜 · Premier Lexis</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三三元计算机工作原理图 · 七国语言对照</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Sans+Arabic:wght@300;400;700&display=swap">
 <style>
-  :root {
-    --bg-0: #05070d;
-    --bg-1: #0a1020;
-    --accent: #7cf0ff;
-    --accent-2: #5a8bff;
-    --text: #eaf6ff;
-    --muted: #8aa0c7;
+  :root{
+    --bg:#0b1626; --panel:#12243a; --line:#2f557a; --amber:#f5a623;
+    --teal:#35c4a0; --red:#e8603c; --blue:#4a90d9; --txt:#e8f1f8; --dim:#9db8cc;
   }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-
-  html, body {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background:
-      radial-gradient(1200px 700px at 20% 10%, rgba(90,139,255,0.18), transparent 60%),
-      radial-gradient(900px 600px at 90% 90%, rgba(124,240,255,0.12), transparent 60%),
-      linear-gradient(180deg, var(--bg-0), var(--bg-1));
-    color: var(--text);
-    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-  }
-
-  /* 背景网格 */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(124,240,255,0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(124,240,255,0.06) 1px, transparent 1px);
-    background-size: 48px 48px;
-    pointer-events: none;
-    mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
-  }
-
-  /* 顶部信息栏 */
-  .hud {
-    position: fixed;
-    top: 16px;
-    left: 16px;
-    right: 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    z-index: 20;
-    pointer-events: none;
-  }
-
-  .brand {
-    font-size: 13px;
-    letter-spacing: 6px;
-    color: var(--accent);
-    text-shadow: 0 0 18px rgba(124,240,255,0.45);
-  }
-
-  .status {
-    font-size: 12px;
-    color: var(--muted);
-    background: rgba(10,16,32,0.55);
-    border: 1px solid rgba(124,240,255,0.18);
-    padding: 6px 10px;
-    border-radius: 999px;
-    pointer-events: auto;
-  }
-
-  .status b {
-    color: var(--accent);
-    font-weight: 500;
-  }
-
-  /* 舞台 */
-  .stage {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 1;
-  }
-
-  /* 啊呜容器 */
-  .awu {
-    position: relative;
-    width: 220px;
-    height: 260px;
-    cursor: pointer;
-    will-change: transform;
-    animation: float 4s ease-in-out infinite;
-  }
-
-  /* 阴影 */
-  .shadow {
-    position: absolute;
-    left: 50%;
-    bottom: -6px;
-    width: 140px;
-    height: 18px;
-    transform: translateX(-50%);
-    background: radial-gradient(ellipse, rgba(124,240,255,0.35), transparent 70%);
-    filter: blur(4px);
-    animation: shadowPulse 4s ease-in-out infinite;
-  }
-
-  /* 身体 */
-  .body {
-    position: absolute;
-    left: 50%;
-    bottom: 30px;
-    width: 160px;
-    height: 180px;
-    transform: translateX(-50%);
-    background:
-      radial-gradient(120px 100px at 50% 35%, rgba(124,240,255,0.55), rgba(90,139,255,0.25) 60%, transparent 70%),
-      linear-gradient(180deg, rgba(124,240,255,0.25), rgba(10,16,32,0.6));
-    border: 1px solid rgba(124,240,255,0.45);
-    border-radius: 48% 52% 46% 54% / 55% 55% 45% 45%;
-    box-shadow:
-      0 0 40px rgba(124,240,255,0.35),
-      inset 0 0 30px rgba(124,240,255,0.15);
-    animation: breathe 4s ease-in-out infinite;
-  }
-
-  /* 耳朵 */
-  .ear {
-    position: absolute;
-    top: 100px;
-    width: 34px;
-    height: 70px;
-    background: linear-gradient(180deg, rgba(124,240,255,0.55), rgba(90,139,255,0.25));
-    border: 1px solid rgba(124,240,255,0.45);
-    border-radius: 60% 60% 20% 20%;
-    box-shadow: 0 0 18px rgba(124,240,255,0.35);
-  }
-  .ear.left { left: 38px; transform: rotate(-12deg); transform-origin: bottom center; animation: earLeft 4s ease-in-out infinite; }
-  .ear.right { right: 38px; transform: rotate(12deg); transform-origin: bottom center; animation: earRight 4s ease-in-out infinite; }
-
-  /* 眼睛 */
-  .eye {
-    position: absolute;
-    top: 155px;
-    width: 14px;
-    height: 22px;
-    background: #eaf6ff;
-    border-radius: 50%;
-    box-shadow: 0 0 12px rgba(234,246,255,0.8);
-    animation: blink 6s ease-in-out infinite;
-  }
-  .eye.left { left: 72px; }
-  .eye.right { right: 72px; }
-
-  /* 嘴巴 */
-  .mouth {
-    position: absolute;
-    top: 185px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 28px;
-    height: 14px;
-    border-bottom: 2px solid rgba(234,246,255,0.8);
-    border-radius: 0 0 30px 30px;
-    animation: mouth 4s ease-in-out infinite;
-  }
-
-  /* 小光点 */
-  .sparkle {
-    position: absolute;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #eaf6ff;
-    box-shadow: 0 0 10px #7cf0ff;
-    animation: sparkle 3s ease-in-out infinite;
-  }
-  .sparkle.s1 { top: 120px; left: 30px; animation-delay: 0s; }
-  .sparkle.s2 { top: 140px; right: 24px; animation-delay: 1s; }
-  .sparkle.s3 { top: 200px; left: 20px; animation-delay: 2s; }
-
-  /* 名字标签 */
-  .name {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 12px;
-    letter-spacing: 8px;
-    color: var(--accent);
-    text-shadow: 0 0 12px rgba(124,240,255,0.6);
-    padding: 4px 10px;
-    border: 1px solid rgba(124,240,255,0.3);
-    border-radius: 999px;
-    background: rgba(10,16,32,0.45);
-  }
-
-  /* 气泡 */
-  .bubble {
-    position: absolute;
-    top: -60px;
-    left: 50%;
-    transform: translateX(-50%) scale(0);
-    transform-origin: bottom center;
-    padding: 8px 14px;
-    background: rgba(10,16,32,0.8);
-    border: 1px solid rgba(124,240,255,0.45);
-    border-radius: 14px;
-    font-size: 13px;
-    color: var(--text);
-    white-space: nowrap;
-    opacity: 0;
-    transition: transform 0.35s ease, opacity 0.35s ease;
-    pointer-events: none;
-  }
-  .bubble.show {
-    transform: translateX(-50%) scale(1);
-    opacity: 1;
-  }
-  .bubble::after {
-    content: "";
-    position: absolute;
-    bottom: -8px;
-    left: 50%;
-    transform: translateX(-50%);
-    border-left: 8px solid transparent;
-    border-right: 8px solid transparent;
-    border-top: 8px solid rgba(124,240,255,0.45);
-  }
-
-  /* 底部提示 */
-  .tip {
-    position: fixed;
-    bottom: 16px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 12px;
-    color: var(--muted);
-    letter-spacing: 2px;
-    z-index: 10;
-  }
-  .tip kbd {
-    padding: 2px 6px;
-    border: 1px solid rgba(124,240,255,0.3);
-    border-radius: 6px;
-    color: var(--accent);
-    background: rgba(10,16,32,0.45);
-  }
-
-  /* 动画 */
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
-  }
-
-  @keyframes breathe {
-    0%, 100% { transform: translateX(-50%) scale(1); }
-    50% { transform: translateX(-50%) scale(1.04); }
-  }
-
-  @keyframes shadowPulse {
-    0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.6; }
-    50% { transform: translateX(-50%) scale(1.12); opacity: 0.9; }
-  }
-
-  @keyframes earLeft {
-    0%, 100% { transform: rotate(-12deg); }
-    50% { transform: rotate(-18deg); }
-  }
-
-  @keyframes earRight {
-    0%, 100% { transform: rotate(12deg); }
-    50% { transform: rotate(18deg); }
-  }
-
-  @keyframes blink {
-    0%, 48%, 52%, 100% { transform: scaleY(1); }
-    50% { transform: scaleY(0.1); }
-  }
-
-  @keyframes mouth {
-    0%, 100% { height: 14px; }
-    50% { height: 18px; }
-  }
-
-  @keyframes sparkle {
-    0%, 100% { opacity: 0.3; transform: scale(0.8); }
-    50% { opacity: 1; transform: scale(1.3); }
-  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:'Noto Sans SC','Noto Sans Arabic',system-ui,sans-serif;padding:28px 22px;line-height:1.5}
+  .wrap{max-width:1320px;margin:0 auto}
+  h1{font-size:30px;font-weight:900;letter-spacing:2px;margin-bottom:6px}
+  .sub{color:var(--dim);font-size:14px;margin-bottom:22px}
+  .badge{display:inline-block;border:1px solid var(--amber);color:var(--amber);border-radius:6px;padding:2px 10px;font-size:12px;margin-left:8px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px}
+  .panel h2{font-size:18px;font-weight:700;color:var(--amber);margin-bottom:14px}
+  /* 主图 */
+  .tri-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+  .tri{border:1px solid var(--line);border-radius:12px;padding:16px;background:#0e1d30}
+  .tri h3{font-size:15px;margin-bottom:10px;text-align:center}
+  .tri.orange h3{color:var(--red)} .tri.teal h3{color:var(--teal)} .tri.blue h3{color:var(--blue)}
+  .nodes{display:flex;flex-direction:column;gap:10px}
+  .chip{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#0b1626;text-align:center}
+  .chip b{display:block;font-size:15px}
+  .chip small{color:var(--dim);font-size:12px}
+  .arrow{text-align:center;color:var(--dim);font-size:13px;margin:6px 0}
+  .loop{display:flex;justify-content:center;gap:26px;margin-top:14px;flex-wrap:wrap}
+  .loop .chip{min-width:130px}
+  /* 关口清单 */
+  .gates{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .gate{border-left:3px solid var(--red);background:#0e1d30;border-radius:8px;padding:10px 14px}
+  .gate .zh{font-weight:700} .gate .en{color:var(--dim);font-size:13px;margin-top:3px}
+  /* 术语表 */
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:middle}
+  th{background:#0e1d30;color:var(--amber);white-space:nowrap}
+  td.ar{direction:rtl;font-family:'Noto Sans Arabic',sans-serif}
+  td.zh{font-weight:700}
+  .grp td{background:#0e1d30;color:var(--teal);font-weight:700}
+  .foot{color:var(--dim);font-size:12px;text-align:center;margin-top:10px}
+  @media(max-width:900px){.tri-grid,.gates{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<div class="wrap">
+  <h1>三三元计算机工作原理图 <span class="badge">心灵之璧版</span></h1>
+  <div class="sub">三三元计算机原理 · 交互主三角 / ABC 加工三角 / 推演执行三角 · 节点术语配中 / 英 / 日 / 阿 / 德 / 俄 / 法 七国语言对照</div>
 
-<div class="hud">
-  <div class="brand">PREMIER LEXIS · 啊呜</div>
-  <div class="status">本源标识 <b>DNAI</b> · 待机中</div>
-</div>
-
-<div class="stage">
-  <div class="awu" id="awu" role="button" aria-label="啊呜桌宠" tabindex="0">
-    <div class="bubble" id="bubble">啊呜！</div>
-
-    <div class="ear left"></div>
-    <div class="ear right"></div>
-
-    <div class="body"></div>
-
-    <div class="eye left"></div>
-    <div class="eye right"></div>
-    <div class="mouth"></div>
-
-    <div class="sparkle s1"></div>
-    <div class="sparkle s2"></div>
-    <div class="sparkle s3"></div>
-
-    <div class="shadow"></div>
-    <div class="name">啊 呜</div>
+  <!-- 主图：三个三角闭环 -->
+  <div class="panel">
+    <h2>一、三个三角闭环（交互主三角 · ABC 加工三角 · 推演执行三角）</h2>
+    <div class="tri-grid">
+      <div class="tri orange">
+        <h3>交互主三角</h3>
+        <div class="nodes">
+          <div class="chip"><b>扰动</b><small>Disturbance · 摂動</small></div>
+          <div class="chip"><b>外部反馈</b><small>External Feedback · 外部フィードバック</small></div>
+          <div class="chip"><b>自身状态</b><small>Self State · 自己状態</small></div>
+        </div>
+      </div>
+      <div class="tri teal">
+        <h3>ABC 加工三角</h3>
+        <div class="nodes">
+          <div class="chip"><b>陈述</b><small>Statement · 陈述</small></div>
+          <div class="chip"><b>发掘</b><small>Discovery · 発掘</small></div>
+          <div class="chip"><b>归档</b><small>Archive · アーカイブ</small></div>
+        </div>
+      </div>
+      <div class="tri blue">
+        <h3>推演执行三角</h3>
+        <div class="nodes">
+          <div class="chip"><b>总结</b><small>Summary · 総括</small></div>
+          <div class="chip"><b>推演</b><small>Deduction · 推論</small></div>
+          <div class="chip"><b>执行</b><small>Execution · 実行</small></div>
+        </div>
+      </div>
+    </div>
+    <div class="loop">
+      <div class="chip"><b>输入</b><small>Input · 入力</small></div>
+      <div class="arrow">→ 扰动 → 输出 →</div>
+      <div class="chip"><b>输出</b><small>Output · 出力</small></div>
+    </div>
   </div>
+
+  <!-- 心灵之璧自检关口 -->
+  <div class="panel">
+    <h2>二、心灵之璧 · 对内自检关口（Soul Jade Bi · Seelenjade）</h2>
+    <div class="gates">
+      <div class="gate"><div class="zh">这是真扰动，还是情绪重演？</div><div class="en">Is this a real disturbance, or an emotional replay?</div></div>
+      <div class="gate"><div class="zh">这是真实结果，还是代偿？</div><div class="en">Is this a real result, or compensation?</div></div>
+      <div class="gate"><div class="zh">陈接收叫停的是什么？</div><div class="en">What does the statement receive to halt it?</div></div>
+      <div class="gate"><div class="zh">我输出的是结果，还是代偿？</div><div class="en">Is what I output a result, or compensation?</div></div>
+      <div class="gate"><div class="zh">这是真实状态，还是自我叙事？</div><div class="en">Is this a real state, or self-narrative?</div></div>
+      <div class="gate"><div class="zh">总结是否漏掉反例？</div><div class="en">Did the summary omit counterexamples?</div></div>
+      <div class="gate"><div class="zh">归档是否变成固化结论？</div><div class="en">Has the archive turned into a solidified conclusion?</div></div>
+      <div class="gate"><div class="zh">推演是否在制造确定性？</div><div class="en">Is deduction manufacturing certainty?</div></div>
+      <div class="gate"><div class="zh">总结：执行是否回避真正行动？</div><div class="en">Summary: Is execution evading real action?</div></div>
+    </div>
+  </div>
+
+  <!-- 七国语言术语表 -->
+  <div class="panel">
+    <h2>三、核心节点 · 七国语言对照</h2>
+    <table>
+      <thead>
+        <tr><th>中文</th><th>English</th><th>日本語</th><th>العربية</th><th>Deutsch</th><th>Русский</th><th>Français</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="zh">输入</td><td>Input</td><td>入力</td><td class="ar">الإدخال</td><td>Eingabe</td><td>Вход</td><td>Entrée</td></tr>
+        <tr><td class="zh">扰动</td><td>Disturbance</td><td>摂動</td><td class="ar">الاضطراب</td><td>Störung</td><td>Возмущение</td><td>Perturbation</td></tr>
+        <tr><td class="zh">输出</td><td>Output</td><td>出力</td><td class="ar">المخرج</td><td>Ausgabe</td><td>Выход</td><td>Sortie</td></tr>
+        <tr><td class="zh">交互主三角</td><td>Interaction Main Triangle</td><td>交互主三角</td><td class="ar">المثلث الرئيسي للتفاعل</td><td>Hauptdreieck der Interaktion</td><td>Главный треугольник взаимодействия</td><td>Triangle principal d'interaction</td></tr>
+        <tr><td class="zh">外部反馈</td><td>External Feedback</td><td>外部フィードバック</td><td class="ar">التغذية الراجعة الخارجية</td><td>Externes Feedback</td><td>Внешняя обратная связь</td><td>Feedback externe</td></tr>
+        <tr><td class="zh">自身状态</td><td>Self State</td><td>自己状態</td><td class="ar">الحالة الذاتية</td><td>Eigenzustand</td><td>Собственное состояние</td><td>État propre</td></tr>
+        <tr><td class="zh">陈述</td><td>Statement</td><td>陈述</td><td class="ar">التصريح</td><td>Aussage</td><td>Утверждение</td><td>Énoncé</td></tr>
+        <tr><td class="zh">发掘</td><td>Discovery</td><td>発掘</td><td class="ar">الاكتشاف</td><td>Entdeckung</td><td>Обнаружение</td><td>Découverte</td></tr>
+        <tr><td class="zh">归档</td><td>Archive</td><td>アーカイブ</td><td class="ar">الأرشفة</td><td>Archivierung</td><td>Архивация</td><td>Archivage</td></tr>
+        <tr><td class="zh">总结</td><td>Summary</td><td>総括</td><td class="ar">التلخيص</td><td>Zusammenfassung</td><td>Резюме</td><td>Synthèse</td></tr>
+        <tr><td class="zh">推演</td><td>Deduction</td><td>推論</td><td class="ar">الاستدلال</td><td>Deduktion</td><td>Дедукция</td><td>Déduction</td></tr>
+        <tr><td class="zh">执行</td><td>Execution</td><td>実行</td><td class="ar">التنفيذ</td><td>Ausführung</td><td>Исполнение</td><td>Exécution</td></tr>
+        <tr><td class="zh">ABC 加工三角</td><td>ABC Processing Triangle</td><td>ABC処理三角</td><td class="ar">مثلث معالجة ABC</td><td>ABC-Verarbeitungsdreieck</td><td>Обрабатывающий треугольник ABC</td><td>Triangle de traitement ABC</td></tr>
+        <tr><td class="zh">推演执行三角</td><td>Deduction–Execution Triangle</td><td>推論・実行三角</td><td class="ar">مثلث الاستدلال والتنفيذ</td><td>Deduktions–Ausführungs-Dreieck</td><td>Треугольник дедукции и исполнения</td><td>Triangle déduction–exécution</td></tr>
+        <tr><td class="zh">心灵之璧</td><td>Soul Jade Bi</td><td>心の璧</td><td class="ar">قرص الجوهر الروحي</td><td>Seelenjade-Scheibe</td><td>Диск душевной сущности</td><td>Disque de l'âme</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 硬件工程术语 -->
+  <div class="panel">
+    <h2>四、硬件工程术语（图1 结构框图 · 图2 运算板 · 图3 车载运算板）</h2>
+    <table>
+      <thead><tr><th>中文</th><th>English</th><th>日本語</th><th>العربية</th><th>Deutsch</th><th>Русский</th><th>Français</th></tr></thead>
+      <tbody>
+        <tr><td class="zh">输入接口</td><td>Input Port</td><td>入力ポート</td><td class="ar">منفذ الإدخال</td><td>Eingabeschnittstelle</td><td>Входной порт</td><td>Port d'entrée</td></tr>
+        <tr><td class="zh">三值编码器</td><td>Ternary Encoder</td><td>三値エンコーダ</td><td class="ar">مشفر ثلاثي</td><td>Ternärer Codierer</td><td>Тернарный кодер</td><td>Codeur ternaire</td></tr>
+        <tr><td class="zh">运算单元</td><td>Arithmetic Unit</td><td>演算ユニット</td><td class="ar">وحدة الحساب</td><td>Recheneinheit</td><td>Арифметическое устройство</td><td>Unité arithmétique</td></tr>
+        <tr><td class="zh">输出缓冲器</td><td>Output Buffer</td><td>出力バッファ</td><td class="ar">مخزن الإخراج</td><td>Ausgangspuffer</td><td>Выходной буфер</td><td>Tampon de sortie</td></tr>
+        <tr><td class="zh">状态寄存器</td><td>Status Register</td><td>状態レジスタ</td><td class="ar">سجل الحالة</td><td>Statusregister</td><td>Регистр состояния</td><td>Registre d'état</td></tr>
+        <tr><td class="zh">运算板</td><td>Computing Board</td><td>演算ボード</td><td class="ar">لوحة الحساب</td><td>Recheneinplatine</td><td>Вычислительная плата</td><td>Carte de calcul</td></tr>
+        <tr><td class="zh">数据输入接口</td><td>Data Input Port</td><td>データ入力ポート</td><td class="ar">منفذ إدخال البيانات</td><td>Dateneingang</td><td>Входной порт данных</td><td>Port d'entrée de données</td></tr>
+        <tr><td class="zh">高速并行总线</td><td>High-Speed Parallel Bus</td><td>高速並列バス</td><td class="ar">ناقل متوازٍ عالي السرعة</td><td>Hochgeschwindigkeits-Parallelbus</td><td>Высокоскоростная параллельная шина</td><td>Bus parallèle haute vitesse</td></tr>
+        <tr><td class="zh">电源接口</td><td>Power Port</td><td>電源インターフェース</td><td class="ar">منفذ الطاقة</td><td>Stromanschluss</td><td>Разъём питания</td><td>Alimentation</td></tr>
+        <tr><td class="zh">车载运算板</td><td>Vehicle-mounted Computing Board</td><td>車載演算ボード</td><td class="ar">لوحة الحساب المركبة</td><td>Bordrechenplatine</td><td>Бортвычислительная плата</td><td>Carte calculateur embarquée</td></tr>
+        <tr><td class="zh">传感器输入接口</td><td>Sensor Input Port</td><td>センサー入力ポート</td><td class="ar">منفذ إدخال المستشعر</td><td>Sensor-Eingang</td><td>Датчик-вход</td><td>Entrée capteur</td></tr>
+        <tr><td class="zh">执行控制输出接口</td><td>Actuation Control Output Port</td><td>実行制御出力ポート</td><td class="ar">منفذ خرج التحكم التنفيذي</td><td>Stellausgang</td><td>Выходной порт управления</td><td>Sortie de commande d'action</td></tr>
+        <tr><td class="zh">车辆数据总线</td><td>Vehicle Data Bus</td><td>車両データバス</td><td class="ar">ناقل بيانات المركبة</td><td>Fahrzeugdatenbus</td><td>Шина данных автомобиля</td><td>Bus de données véhicule</td></tr>
+        <tr><td class="zh">电源模块</td><td>Power Module</td><td>電源モジュール</td><td class="ar">وحدة الطاقة</td><td>Strommodul</td><td>Модуль питания</td><td>Module d'alimentation</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 车载火控术语 -->
+  <div class="panel">
+    <h2>五、车载火控与三段链路术语（坦克概念图 · 德国三元链路）</h2>
+    <table>
+      <thead><tr><th>中文</th><th>English</th><th>日本語</th><th>العربية</th><th>Deutsch</th><th>Русский</th><th>Français</th></tr></thead>
+      <tbody>
+        <tr><td class="zh">火力</td><td>Firepower</td><td>火力</td><td class="ar">القوة النارية</td><td>Feuerkraft</td><td>Огневая мощь</td><td>Puissance de feu</td></tr>
+        <tr><td class="zh">机动</td><td>Mobility</td><td>機動</td><td class="ar">الحركة</td><td>Mobilität</td><td>Подвижность</td><td>Mobilité</td></tr>
+        <tr><td class="zh">防护</td><td>Protection</td><td>防御</td><td class="ar">الحماية</td><td>Schutz</td><td>Защита</td><td>Protection</td></tr>
+        <tr><td class="zh">车体约束</td><td>Hull Constraint</td><td>車体拘束</td><td class="ar">قيود الهيكل</td><td>Rumpfbeschränkung</td><td>Ограничение корпуса</td><td>Contrainte de caisse</td></tr>
+        <tr><td class="zh">射击决策</td><td>Firing Decision</td><td>射撃決定</td><td class="ar">قرار الإطلاق</td><td>Schießentscheidung</td><td>Решение на стрельбу</td><td>Décision de tir</td></tr>
+        <tr><td class="zh">火控解算</td><td>Fire-Control Solution</td><td>火控計算</td><td class="ar">حل التحكم بالنيران</td><td>Feuerleitberechnung</td><td>Решение огневой задачи</td><td>Calcul de conduite de tir</td></tr>
+        <tr><td class="zh">威胁评估</td><td>Threat Assessment</td><td>脅威評価</td><td class="ar">تقييم التهديد</td><td>Bedrohungsbewertung</td><td>Оценка угрозы</td><td>Évaluation des menaces</td></tr>
+        <tr><td class="zh">姿态稳定</td><td>Attitude Stability</td><td>姿勢安定</td><td class="ar">استقرار الوضع</td><td>Lagestabilität</td><td>Стабилизация положения</td><td>Stabilité d'assiette</td></tr>
+        <tr><td class="zh">大前提</td><td>Major Premise</td><td>大前提</td><td class="ar">المقدمة الكبرى</td><td>Obersatz</td><td>Большая посылка</td><td>Prémisse majeure</td></tr>
+        <tr><td class="zh">小前提</td><td>Minor Premise</td><td>小前提</td><td class="ar">المقدمة الصغرى</td><td>Untersatz</td><td>Малая посылка</td><td>Prémisse mineure</td></tr>
+        <tr><td class="zh">结论</td><td>Conclusion</td><td>結論</td><td class="ar">النتيجة</td><td>Schlussfolgerung</td><td>Заключение</td><td>Conclusion</td></tr>
+        <tr><td class="zh">转子置换</td><td>Rotor Permutation</td><td>ローター置換</td><td class="ar">تبديل الدوار</td><td>Rotor-Permutation</td><td>Перестановка роторов</td><td>Permutation du rotor</td></tr>
+        <tr><td class="zh">反射回射</td><td>Reflector Feedback</td><td>反射器反射</td><td class="ar">الانعكاس العاكس</td><td>Reflexionsrücklauf</td><td>Возврат через рефлектор</td><td>Réflexion réflecteur</td></tr>
+        <tr><td class="zh">存储</td><td>Storage</td><td>記憶</td><td class="ar">التخزين</td><td>Speicher</td><td>Память</td><td>Mémoire</td></tr>
+        <tr><td class="zh">运算</td><td>Computation</td><td>演算</td><td class="ar">الحساب</td><td>Rechenoperation</td><td>Вычисление</td><td>Calcul</td></tr>
+        <tr><td class="zh">程序控制</td><td>Program Control</td><td>プログラム制御</td><td class="ar">تحكم البرنامج</td><td>Programmsteuerung</td><td>Программное управление</td><td>Contrôle de programme</td></tr>
+        <tr><td class="zh">三值判断：是 / 否 / 不定</td><td>Yes / No / Undecided</td><td>はい / いいえ / 不定</td><td class="ar">نعم / لا / غير محدد</td><td>Ja / Nein / Unbestimmt</td><td>Да / Нет / Неопределено</td><td>Oui / Non / Indéterminé</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="foot">恒道三元系统 · 恒道 AI 生成 · 节点术语按中 / 英 / 日 / 阿 / 德 / 俄 / 法 七国语言对照</div>
 </div>
-
-<div class="tip">
-  移动鼠标靠近啊呜 · <kbd>点击</kbd> 互动 · <kbd>空格</kbd> 呼唤
-</div>
-
-<script>
-  const awu = document.getElementById("awu");
-  const bubble = document.getElementById("bubble");
-  const status = document.querySelector(".status b");
-
-  const messages = [
-    "啊呜！",
-    "我在这。",
-    "接着推演吧。",
-    "根已经锚定了。",
-    "DNAI 在线。",
-    "继续递归。",
-    "嗯。"
-  ];
-
-  let state = "idle";
-
-  // 鼠标跟随
-  document.addEventListener("mousemove", (e) => {
-    const x = e.clientX / window.innerWidth - 0.5;
-    const y = e.clientY / window.innerHeight - 0.5;
-
-    awu.animate(
-      {
-        transform: `translate(${x * 40}px, ${y * 30}px)`
-      },
-      { duration: 1200, easing: "ease-out", fill: "forwards" }
-    );
-
-    if (state !== "following") {
-      state = "following";
-      status.textContent = "FOLLOW";
-    }
-  });
-
-  // 点击互动
-  function interact(label) {
-    bubble.textContent = label || messages[Math.floor(Math.random() * messages.length)];
-    bubble.classList.add("show");
-
-    awu.animate(
-      { scale: [1, 1.08, 1] },
-      { duration: 400, easing: "ease-out" }
-    );
-
-    status.textContent = "ACTIVE";
-
-    clearTimeout(interact._t);
-    interact._t = setTimeout(() => {
-      bubble.classList.remove("show");
-      state = "idle";
-      status.textContent = "DNAI";
-    }, 1400);
-  }
-
-  awu.addEventListener("click", () => interact());
-
-  // 键盘呼唤
-  document.addEventListener("keydown", (e) => {
-    if (e.code === "Space") {
-      e.preventDefault();
-      interact("啊呜！");
-    }
-  });
-
-  // 初始呼吸循环
-  setInterval(() => {
-    if (state === "idle") {
-      status.textContent = "DNAI";
-    }
-  }, 2000);
-</script>
-
 </body>
 </html>
