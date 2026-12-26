@@ -6,6 +6,13 @@
 
 https://d-king-me.github.io/PrimalLexis/
 
+## 站点地图
+
+- `index.html`：恒道总入口（入口 / 身份位账 / 分家清单 / GitHub 自调用 四视图），本站首页
+- 原首页「三三元计算机工作原理图 · 七国语言对照」保留在提交历史（blob `02037ddc`，18,257 B）
+- `skills/github-autopilot/`：GitHub 自调用技能正文与打包脚本
+- `分家清单.md`：这一包的清单、身份位与验收口径
+
 ## 核心口径
 
 ### 四组比特编码
@@ -36,7 +43,7 @@ https://d-king-me.github.io/PrimalLexis/
 
 ## 目录结构
 
-- `index.html`：三三元计算机工作原理图 · 七国语言对照门户（中 / 英 / 日 / 阿 / 德 / 俄 / 法）
+- `index.html`：恒道总入口・本站首页；七语对照页保留在提交历史中（中 / 英 / 日 / 阿 / 德 / 俄 / 法）
 - `scripts/`：matplotlib 高清图解绘图脚本，运行后图片输出到 `output/`
 - `docs/恒道三元系统解读总结.md`：编码、闭环、层级与工程链路解读
 - 旧版「啊呜」演示页保留在提交历史中，可通过 index.html 的历史版本回溯
